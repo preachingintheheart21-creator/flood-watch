@@ -1,0 +1,7 @@
+{
+  "nodes": {
+    "NODE-1": { "nama": "Sensor Hulu",   "lokasi": { "lat": 0, "lng": 0 } },
+    "NODE-2": { "nama": "Sensor Tengah", "lokasi": { "lat": 0, "lng": 0 } },
+    "NODE-3": { "nama": "Sensor Hilir",  "lokasi": { "lat": 0, "lng": 0 } }
+  }
+}

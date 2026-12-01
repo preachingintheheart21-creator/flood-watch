@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flood Watch | Monitoring Banjir Real-Time</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0B3440">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f3f7f8;--surface:#fff;--ink:#142d35;--muted:#6c8188;--line:#dce7e9;--accent:#087f8c;--accent2:#0b5967;--sb:#092f39;--ok:#23945f;--warn:#d39a12;--siaga:#e87928;--bahaya:#cf3e45;--off:#84969c;--shadow:0 10px 28px rgba(18,55,64,.055);color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.55 "Public Sans",system-ui,sans-serif}.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+aside{background:linear-gradient(180deg,#092f39 0%,#0b3e49 100%);color:#dcebef;padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:5px;z-index:20;box-shadow:8px 0 28px rgba(5,36,44,.08)}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 9px 25px}.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#27b4b2,#087f8c);display:grid;place-items:center;color:#fff;font-size:21px;box-shadow:0 7px 18px #061f2b66}.brand h1{font:700 16px/1.15 "Bricolage Grotesque",system-ui;margin:0;color:#fff;letter-spacing:.1px}.brand small{display:block;color:#91b8c0;font-size:10px;letter-spacing:1.25px;margin-top:5px}.nav-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#78a3ad;padding:12px 12px 6px}.nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;margin:2px 0;border-radius:11px;color:#bdd1d6;text-decoration:none;font-size:13px;transition:.18s}.nav a:before{width:19px;text-align:center;font-size:16px;opacity:.9}.nav a[data-p="dash"]:before{content:"▦"}.nav a[data-p="stasiun"]:before{content:"⌖"}.nav a[data-p="peringatan"]:before{content:"♢"}.nav a[data-p="analitik"]:before{content:"⌁"}.nav a[data-p="evakuasi"]:before{content:"⌂"}.nav a[data-p="sistem"]:before{content:"⚙"}.nav a:hover{background:#ffffff12;color:#fff}.nav a.on{background:linear-gradient(90deg,#e5fbfa,#c9f2ef);color:#07525c;font-weight:700;box-shadow:0 5px 16px #031e2a44}.side-foot{margin-top:auto;border-top:1px solid #ffffff20;padding:17px 9px 0}.side-foot .project{font-size:11px;color:#91b8c0;margin-bottom:12px}.lv{display:flex;gap:9px;align-items:center;color:#c9dce0;font-size:11px}.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #23945f25;flex:none}
+main{padding:26px 30px 48px;min-width:0;max-width:1680px;width:100%;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.crumb{font-size:12px;color:var(--muted)}.crumb b{color:var(--ink);font-weight:600}.top-actions{display:flex;align-items:center;gap:10px}.live-tag{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:30px;background:var(--surface);font-size:11px;color:var(--muted)}.live-tag .dot{width:7px;height:7px}.date-tag{font-size:11px;color:var(--muted);padding:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:30px}
+h1.t{font:700 clamp(23px,2.2vw,30px)/1.15 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 7px;letter-spacing:-.5px}.page-sub{font-size:12px;color:var(--muted);margin:0 0 21px}.card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px;margin-bottom:16px;min-width:0;box-shadow:var(--shadow)}.card h2{font:700 15px/1.3 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 14px;letter-spacing:-.1px}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}.kpis .card{margin:0;position:relative;overflow:hidden;padding:17px 18px}.kpis .card:after{content:"";position:absolute;width:72px;height:72px;border-radius:50%;right:-24px;top:-25px;background:#0b89900d}.meta{font-size:11.5px;color:var(--muted)}.big{font:700 clamp(23px,2vw,29px)/1.25 "Bricolage Grotesque",system-ui,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 5px;letter-spacing:-.5px}.g2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.85fr);gap:16px}.g2>.card{margin:0}#map{height:390px;border-radius:11px;background:#e8f0f1;z-index:1}.pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.25px;padding:4px 10px;border-radius:30px;color:#fff;white-space:nowrap}.ev{border-left:3px solid var(--line);background:#f7fafb;border-radius:9px;padding:11px 12px;margin-bottom:9px}.tabs{display:flex;gap:7px;margin-bottom:13px;flex-wrap:wrap;align-items:center}.tabs button,.btn,select{font:inherit;font-size:11.5px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.tabs button[aria-pressed="true"],.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}.btn{font-weight:600}.btn:disabled{opacity:.6;cursor:default}#chart{width:100%;height:auto;display:block}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-weight:700;color:var(--muted);font-size:10px;letter-spacing:.45px;text-transform:uppercase;background:#f7fafb}tbody tr:hover{background:#f8fbfc}.chip{font-size:10px;border:1px solid #d7e4e6;border-radius:6px;padding:3px 6px;margin:2px;color:var(--muted);display:inline-block}.chip.bad{border-color:var(--bahaya);color:var(--bahaya)}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.section-head h2{margin:0}.empty{padding:22px;text-align:center;color:var(--muted);font-size:12px;background:#f7fafb;border-radius:10px}.map-note{font-size:10px;color:var(--muted);margin-top:9px}.tabs h2{margin:0 8px 0 0!important}.tabs select{margin-left:auto}.btn:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #42b9c2;outline-offset:2px}
+@media(max-width:1100px){.app{grid-template-columns:220px minmax(0,1fr)}main{padding:22px 20px 40px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+@media(max-width:720px){.app{display:block}aside{position:sticky;top:0;height:auto;padding:9px 10px 8px;display:block;box-shadow:0 5px 18px #082f3920}.brand{padding:2px 7px 9px}.brand-mark{width:32px;height:32px;border-radius:10px;font-size:17px}.brand h1{font-size:13px}.brand small{font-size:8px;margin-top:2px}.nav-label,.side-foot{display:none}.nav{display:flex;overflow-x:auto;gap:4px;padding-bottom:1px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;padding:8px 10px;margin:0;font-size:10px;gap:6px;border-radius:8px}.nav a:before{font-size:13px;width:auto}.nav a.on{box-shadow:none}main{padding:17px 12px 30px}.topbar{margin-bottom:18px}.date-tag{display:none}.live-tag{padding:7px 9px}.kpis{gap:9px}.kpis .card{padding:13px}.big{font-size:22px}.card{padding:14px;border-radius:12px;margin-bottom:12px}#map{height:320px}.g2{gap:12px}.page-sub{margin-bottom:15px}.tabs select{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="brand-mark">≈</div><div><h1>FLOOD WATCH</h1><small>EARLY WARNING SYSTEM</small></div></div>
+  <div class="nav-label">MENU UTAMA</div>
+  <nav class="nav">
+    <a href="#/dash" data-p="dash">Dashboard</a>
+    <a href="#/stasiun" data-p="stasiun">Stasiun Pemantau</a>
+    <a href="#/peringatan" data-p="peringatan">Peringatan & Notifikasi</a>
+    <a href="#/analitik" data-p="analitik">Data & Analitik</a>
+    <a href="#/evakuasi" data-p="evakuasi">Lokasi Evakuasi</a>
+    <a href="#/sistem" data-p="sistem">Status Sistem</a>
+  </nav>
+  <div class="side-foot"><div class="project">Sistem Pemantauan Banjir Berbasis IoT<br>Wilayah Sawah Lebar Baru</div><div class="lv"><span class="dot" id="dot"></span><span id="clock">Menyambung...</span></div></div>
+</aside>
+<main>
+  <div class="topbar"><div class="crumb">Flood Watch <span style="padding:0 6px;color:#a4b4b9">/</span><b id="crumb">Dashboard</b></div><div class="top-actions"><div class="date-tag" id="today">Pemantauan Real-Time</div><div class="live-tag"><span class="dot"></span> SISTEM MONITORING</div></div></div>
+  <h1 class="t" id="pt"></h1><p class="page-sub">Pusat pemantauan tinggi muka air dan peringatan dini banjir berbasis Internet of Things.</p>
+  <div id="v"></div>
+</main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+var API=window.API_BASE||"";
+var OFFLINE_AFTER_MIN=10,THRESHOLDS={waspada:20,siaga:30,bahaya:40};
+var ST={NORMAL:{c:"var(--ok)",t:"Normal"},WASPADA:{c:"var(--warn)",t:"Waspada"},SIAGA:{c:"var(--siaga)",t:"Siaga"},BAHAYA:{c:"var(--bahaya)",t:"Bahaya"},OFFLINE:{c:"var(--off)",t:"Offline"}};
+var COL={NORMAL:"#2E8B57",WASPADA:"#C99700",SIAGA:"#E0661A",BAHAYA:"#C62828",OFFLINE:"#8A9AA1"};
+var RK={OFFLINE:-1,NORMAL:0,WASPADA:1,SIAGA:2,BAHAYA:3},RANGE={"1j":3600e3,"24j":86400e3,"7h":6048e5};
+var RAW={},EV=[],EVAC=[],NODES=[],selId=null,range="24j",SER=[],tok=0,pg="dash",MAP=null,MK={},EL=null,HEALTH=null;
+var $=function(i){return document.getElementById(i)};
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[c]||c})}
+function coord(v,min,max){var n=Number(v);return Number.isFinite(n)&&n>=min&&n<=max?n:null}
+function f1(v){return Number(v).toFixed(1).replace(".",",")}
+function fmt(ts){return new Date(ts).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function cur(){return NODES.filter(function(n){return n.id===selId})[0]}
+function pill(k){var s=ST[k]||ST.OFFLINE;return '<span class="pill" style="background:'+s.c+'">'+s.t+'</span>'}
+function ago(n){return n.ts?(n.u<1?"baru saja":n.u+" menit lalu"):"-"}
+
+function rebuild(){
+ NODES=Object.keys(RAW).sort().map(function(id,i){var d=RAW[id],u=d.ts?Math.round((Date.now()-d.ts)/6e4):null,off=!d.ts||d.status==="OFFLINE"||u>OFFLINE_AFTER_MIN,l=d.lokasi||{};
+  return {id:id,nama:d.nama||id,h:d.tinggi||0,u:u,off:off,st:off?"OFFLINE":d.status,ts:d.ts,laju:d.laju_cm_menit||0,k:d.kesehatan||{},pdr:d.statistik?d.statistik.pdr:null,
+   lat:coord(l.lat,-90,90),lng:coord(l.lng,-180,180)}});
+ if(!cur())selId=NODES.length?NODES[0].id:null;
+}
+function kpi(){
+ var on=NODES.filter(function(n){return !n.off&&n.ts}),best=function(f){return on.reduce(function(a,n){return !a||f(n,a)?n:a},null)},
+  top=best(function(n,a){return RK[n.st]>RK[a.st]}),hi=best(function(n,a){return n.h>a.h}),fa=best(function(n,a){return n.laju>a.laju});
+ var c=function(t,v,s){return '<div class="card"><div class="meta">'+t+'</div><div class="big">'+v+'</div><div class="meta">'+s+'</div></div>'};
+ $("kp").innerHTML=c("Status keseluruhan",top?pill(top.st):"-",top?"tertinggi: "+esc(top.nama):"Belum ada data")+c("Titik online",on.length+" dari "+NODES.length,"data masuk dalam "+OFFLINE_AFTER_MIN+" menit")+
+  c("Tinggi air tertinggi",hi?f1(hi.h)+" cm":"-",hi?esc(hi.nama):"")+c("Laju kenaikan tertinggi",fa?(fa.laju>0?"+":"")+f1(fa.laju):"-","cm per menit"+(fa?", "+esc(fa.nama):""));
+}
+function evHtml(a){
+ return a.length?a.map(function(e){var k=ST[e.ke]||ST.NORMAL,n=RAW[e.node];
+  return '<div class="ev" style="border-left-color:'+k.c+'"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(n&&n.nama||e.node)+'</b><span class="meta">'+fmt(e.ts)+'</span></div><div>'+(ST[e.dari]||ST.NORMAL).t+" ke "+k.t+", "+f1(e.tinggi)+" cm</div></div>"}).join(""):'<p class="meta">Belum ada perubahan status tercatat.</p>';
+}
+/* ---------- peta ---------- */
+function mapInit(){
+ if(MAP){MAP.remove();MAP=null;MK={};EL=null}
+ if(!window.L){$("map").innerHTML='<p class="meta" style="padding:18px">Peta memerlukan koneksi internet.</p>';return}
+ MAP=L.map("map").setView([-2.5,118],5);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(MAP);EL=L.layerGroup().addTo(MAP);MAP._fit=0;
+}
+function markers(){
+ if(!MAP)return;
+ NODES.forEach(function(n){
+  if(!Number.isFinite(n.lat)||!Number.isFinite(n.lng))return;
+  var o={radius:12,color:"#fff",weight:2,fillColor:COL[n.st]||COL.OFFLINE,fillOpacity:.95},h="<b>"+esc(n.nama)+"</b><br>"+(n.ts?f1(n.h)+" cm, "+(ST[n.st]||ST.OFFLINE).t+"<br>"+ago(n):"Belum ada data");
+  if(MK[n.id]){MK[n.id].setStyle(o);MK[n.id].setPopupContent(h)}
+  else MK[n.id]=L.circleMarker([n.lat,n.lng],o).addTo(MAP).bindPopup(h).on("click",function(){selId=n.id;loadSeries();upd()});
+ });
+ if(!MAP._fit){var b=NODES.filter(function(n){return Number.isFinite(n.lat)&&Number.isFinite(n.lng)}).map(function(n){return [n.lat,n.lng]}).concat(pg==="evakuasi"?EVAC.filter(function(e){return coord(e.lat,-90,90)!=null&&coord(e.lng,-180,180)!=null}).map(function(e){return [Number(e.lat),Number(e.lng)]}):[]);
+  if(b.length){MAP._fit=1;b.length>1?MAP.fitBounds(b,{padding:[40,40],maxZoom:17}):MAP.setView(b[0],16)}}
+}
+function evacMarkers(){
+ if(!MAP||!EL)return;EL.clearLayers();
+ EVAC.forEach(function(e){if(coord(e.lat,-90,90)==null||coord(e.lng,-180,180)==null)return;
+  L.circleMarker([Number(e.lat),Number(e.lng)],{radius:9,color:"#fff",weight:2,fillColor:"#1565C0",fillOpacity:.95}).addTo(EL).bindPopup("<b>"+esc(e.nama)+"</b><br>"+esc(e.alamat||"")+(e.kapasitas?"<br>Kapasitas "+esc(e.kapasitas)+" orang":""))});
+}
+/* ---------- grafik ---------- */
+function chart(){
+ var e=$("chart");if(!e)return;
+ var n=cur(),W=760,H=270,pl=40,pr=12,pt=10,pb=26,span=RANGE[range],since=Date.now()-span,s=SER.filter(function(p){return p.ts>=since}),
+  mx=s.reduce(function(m,p){return Math.max(m,p.tinggi)},0),Y=Math.max(60,Math.ceil(mx/10)*10),
+  X=function(t){return pl+(t-since)/span*(W-pl-pr)},Yy=function(v){return pt+(1-v/Y)*(H-pt-pb)},g="";
+ [[0,THRESHOLDS.waspada,"var(--ok)"],[THRESHOLDS.waspada,THRESHOLDS.siaga,"var(--warn)"],[THRESHOLDS.siaga,THRESHOLDS.bahaya,"var(--siaga)"],[THRESHOLDS.bahaya,Y,"var(--bahaya)"]].forEach(function(b){g+='<rect x="'+pl+'" y="'+Yy(b[1])+'" width="'+(W-pl-pr)+'" height="'+(Yy(b[0])-Yy(b[1]))+'" fill="'+b[2]+'" fill-opacity=".13"/>'});
+ for(var v=0;v<=Y;v+=10)g+='<text x="'+(pl-6)+'" y="'+(Yy(v)+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+v+'</text>';
+ var xl={"1j":["60 mnt lalu","30 mnt lalu","sekarang"],"24j":["24 jam lalu","12 jam lalu","sekarang"],"7h":["7 hari lalu","3,5 hari lalu","sekarang"]}[range];
+ [0,.5,1].forEach(function(f,i){g+='<text x="'+(pl+f*(W-pl-pr))+'" y="'+(H-6)+'" text-anchor="'+(i===0?"start":i===2?"end":"middle")+'" font-size="11" fill="var(--muted)">'+xl[i]+'</text>'});
+ g+='<text x="'+(W-pr-4)+'" y="'+(pt+14)+'" text-anchor="end" font-size="11" fill="var(--muted)">satuan: cm</text>';
+ if(!n||!s.length)g+='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" font-size="14" fill="var(--muted)">Belum ada data pada rentang ini</text>';
+ else{var gap=Math.max(15*60e3,span/240*3),d="";
+  s.forEach(function(p,i){d+=(i===0||p.ts-s[i-1].ts>gap?"M":"L")+X(p.ts).toFixed(1)+" "+Yy(p.tinggi).toFixed(1)+" "});
+  g+='<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>';
+  var l=s[s.length-1];g+='<circle cx="'+X(l.ts)+'" cy="'+Yy(l.tinggi)+'" r="5" fill="'+(ST[n.st]||ST.OFFLINE).c+'" stroke="var(--surface)" stroke-width="2"/>';
+  if(n.off)g+='<text x="'+(X(l.ts)-10)+'" y="'+(Yy(l.tinggi)-10)+'" text-anchor="end" font-size="12" fill="var(--off)" font-weight="600">data terputus</text>'}
+ e.innerHTML=g;if($("ct"))$("ct").textContent="Tinggi air"+(n?", "+n.nama:"");
+}
+function ctl(){
+ var s=$("ns");if(!s)return;
+ if(s.options.length!==NODES.length)s.innerHTML=NODES.map(function(n){return '<option value="'+esc(n.id)+'">'+esc(n.nama)+"</option>"}).join("");
+ s.value=selId||"";
+ [].forEach.call(document.querySelectorAll("[data-r]"),function(b){b.setAttribute("aria-pressed",b.dataset.r===range)});
+}
+function loadSeries(){
+ var n=cur(),t=++tok;if(!n){SER=[];return chart()}
+ fetch(API+"/api/nodes/"+n.id+"/readings?range="+range).then(function(r){return r.json()}).then(function(a){if(t===tok){SER=Array.isArray(a)?a:[];if(PG[pg].upd)upd()}}).catch(function(){if(t===tok){SER=[];chart()}});
+}
+/* ---------- halaman ---------- */
+var CTRL='<div class="tabs"><h2 id="ct" style="margin:0 10px 0 0"></h2><select id="ns" aria-label="Pilih titik"></select><button data-r="1j">1 jam</button><button data-r="24j">24 jam</button><button data-r="7h">7 hari</button></div><svg id="chart" viewBox="0 0 760 270" role="img" aria-label="Grafik tinggi air terhadap waktu"></svg>';
+var CH=function(o,l){return '<span class="chip'+(o?"":" bad")+'">'+l+"</span>"};
+var PG={
+ dash:{t:"Dashboard",h:'<div class="kpis" id="kp"></div><div class="g2"><div class="card"><h2>Peta titik sensor</h2><div id="map"></div><div class="map-note">Lokasi sensor ditampilkan berdasarkan koordinat asli yang disimpan pada Firebase. Pastikan latitude dan longitude setiap node sudah diisi.</div></div><div class="card"><h2>Peringatan terbaru</h2><div id="pl"></div></div></div><div class="card">'+CTRL+'</div>',
+  init:mapInit,upd:function(){kpi();markers();$("pl").innerHTML=evHtml(EV.slice(0,5));ctl();chart()}},
+ stasiun:{t:"Stasiun Pemantau",h:'<div class="card scroll"><table><thead><tr><th>Titik</th><th>Tinggi air</th><th>Status</th><th>Laju (cm/menit)</th><th>Update terakhir</th><th>Perangkat</th><th>Keandalan data</th></tr></thead><tbody id="tb"></tbody></table></div>',
+  upd:function(){$("tb").innerHTML=NODES.length?NODES.map(function(n){return "<tr><td><b>"+esc(n.nama)+'</b><br><span class="meta">'+n.id+"</span></td><td>"+(n.ts?f1(n.h)+" cm":"-")+"</td><td>"+pill(n.st)+"</td><td>"+(n.ts&&!n.off?(n.laju>0?"+":"")+f1(n.laju):"-")+"</td><td>"+ago(n)+"</td><td>"+(n.ts?CH(n.k.rtc!==false,"RTC")+CH(!!n.k.sd,"SD")+CH(!!n.k.wifi,"WiFi"):"-")+"</td><td>"+(n.pdr!=null?n.pdr+"%":"-")+"</td></tr>"}).join(""):'<tr><td colspan="7" class="meta">Belum ada node terdaftar.</td></tr>'}},
+ peringatan:{t:"Peringatan dan Notifikasi",h:'<div class="kpis" id="kp"></div><div class="g2"><div class="card"><div class="tabs"><h2 style="margin:0 10px 0 0">Riwayat perubahan status</h2><select id="fs" aria-label="Saring status"><option value="">Semua status</option><option value="BAHAYA">Bahaya</option><option value="SIAGA">Siaga</option><option value="WASPADA">Waspada</option><option value="NORMAL">Normal</option><option value="OFFLINE">Offline</option></select></div><div class="scroll"><table><thead><tr><th>Waktu</th><th>Titik</th><th>Perubahan</th><th>Tinggi</th><th>WhatsApp</th></tr></thead><tbody id="el"></tbody></table></div></div><div class="card"><h2>Notifikasi di perangkat ini</h2><p class="meta">Terima peringatan langsung di HP, termasuk saat halaman ditutup.</p><button id="push" class="btn p" hidden>Aktifkan notifikasi</button><h2 style="margin-top:18px">Saluran peringatan</h2><p class="meta">Peringatan dikirim saat status naik ke Waspada atau lebih, saat kembali Normal, dan saat titik offline, lewat WhatsApp ke RT/RW/BPBD dan notifikasi push.</p></div></div>',
+  init:function(){pushInit()},upd:function(){
+   var c=function(k){return EV.filter(function(e){return e.ke===k}).length},k=function(t,v,col){return '<div class="card"><div class="meta">'+t+'</div><div class="big" style="color:'+col+'">'+v+"</div></div>"};
+   $("kp").innerHTML=k("Bahaya",c("BAHAYA"),"var(--bahaya)")+k("Siaga",c("SIAGA"),"var(--siaga)")+k("Waspada",c("WASPADA"),"var(--warn)")+k("Offline",c("OFFLINE"),"var(--off)");
+   var f=$("fs").value,a=EV.filter(function(e){return !f||e.ke===f});
+   $("el").innerHTML=a.length?a.map(function(e){var n=RAW[e.node],to=ST[e.ke]||ST.OFFLINE;return "<tr><td>"+fmt(e.ts)+"</td><td>"+esc(n&&n.nama||e.node)+"</td><td>"+pill(e.ke).replace(">"+to.t,">"+(ST[e.dari]||ST.NORMAL).t+" ke "+to.t)+"</td><td>"+f1(e.tinggi)+" cm</td><td>"+(e.wa&&e.wa.terkirim?"Terkirim":"Tidak dikirim")+"</td></tr>"}).join(""):'<tr><td colspan="5" class="meta">Tidak ada data.</td></tr>'}},
+ analitik:{t:"Data dan Analitik",h:'<div class="card">'+CTRL+'</div><div class="kpis" id="as"></div><div class="card"><button id="exp" class="btn">Ekspor CSV</button> <span class="meta">Ekspor semua data titik terpilih. Memerlukan API key admin.</span></div>',
+  upd:function(){ctl();chart();var v=SER.map(function(p){return p.tinggi}),c=function(t,x){return '<div class="card"><div class="meta">'+t+'</div><div class="big">'+x+"</div></div>"};
+   $("as").innerHTML=c("Tertinggi",v.length?f1(Math.max.apply(null,v))+" cm":"-")+c("Terendah",v.length?f1(Math.min.apply(null,v))+" cm":"-")+c("Rata-rata",v.length?f1(v.reduce(function(a,b){return a+b},0)/v.length)+" cm":"-")+c("Jumlah data",v.length)}},
+ sistem:{t:"Status Sistem",h:'<div class="kpis" id="systemgrid"></div><div class="card"><h2>Konfigurasi pemantauan aktif</h2><p class="meta" id="thresholdinfo">Memuat konfigurasi...</p><p class="meta">Lama backend aktif: <b id="uptimeinfo">-</b></p><button class="btn" id="healthrefresh">Perbarui status</button></div><div class="card"><h2>Ringkasan node</h2><div class="scroll"><table><thead><tr><th>Node</th><th>Status</th><th>Update terakhir</th><th>Tinggi air</th><th>Kesehatan</th></tr></thead><tbody id="systemnodes"></tbody></table></div></div>',upd:function(){systemUpdate();var e=$("systemnodes");if(e)e.innerHTML=NODES.map(function(n){return "<tr><td>"+esc(n.nama)+"</td><td>"+pill(n.st)+"</td><td>"+ago(n)+"</td><td>"+(n.ts?f1(n.h)+" cm":"-")+"</td><td>"+(n.ts?CH(n.k.rtc!==false,"RTC")+CH(!!n.k.sd,"SD")+CH(!!n.k.wifi,"WiFi"):"-")+"</td></tr>"}).join("")||'<tr><td colspan="5">Belum ada node terdaftar.</td></tr>'}},
+ evakuasi:{t:"Lokasi Evakuasi",h:'<div class="card"><div id="map"></div></div><div class="card scroll"><table><thead><tr><th>Lokasi</th><th>Alamat</th><th>Kapasitas</th><th>Terisi</th><th>Status</th></tr></thead><tbody id="ev2"></tbody></table></div>',
+  init:mapInit,upd:function(){markers();evacMarkers();$("ev2").innerHTML=EVAC.length?EVAC.map(function(e){return "<tr><td><b>"+esc(e.nama)+"</b></td><td>"+esc(e.alamat||"-")+"</td><td>"+(e.kapasitas?e.kapasitas+" orang":"-")+"</td><td>"+esc(e.terisi!=null?e.terisi:"-")+"</td><td>"+esc(e.status||"-")+"</td></tr>"}).join(""):'<tr><td colspan="5" class="meta">Belum ada lokasi evakuasi. Tambahkan di Firebase pada <b>evakuasi/</b>.</td></tr>'}}
+};
+function upd(){var p=PG[pg];if(p&&$("v").firstChild)p.upd()}
+function go(){
+ pg=(location.hash.replace("#/","")||"dash");if(!PG[pg])pg="dash";
+ [].forEach.call(document.querySelectorAll("aside a"),function(a){a.classList.toggle("on",a.dataset.p===pg)});
+ $("pt").textContent=PG[pg].t;$("crumb").textContent=PG[pg].t;$("v").innerHTML=PG[pg].h;if(PG[pg].init)PG[pg].init();loadSeries();upd();
+}
+function refresh(){rebuild();upd()}
+function live(ok){$("dot").style.background=ok?"var(--ok)":"var(--bahaya)";$("clock").textContent=ok?"Terhubung ke server":"Terputus, mencoba lagi";var tag=document.querySelector(".live-tag");if(tag)tag.lastChild.textContent=ok?" SERVER ONLINE":" SERVER OFFLINE";if(HEALTH){HEALTH.server_stream=ok;systemUpdate()}}
+function loadHealth(){fetch(API+"/api/health").then(function(r){if(!r.ok)throw Error("health");return r.json()}).then(function(c){HEALTH=c;OFFLINE_AFTER_MIN=Number(c.offline_minutes)||10;THRESHOLDS=c.thresholds||THRESHOLDS;systemUpdate()}).catch(function(){HEALTH={ok:false,mqtt:false,error:true};systemUpdate()})}
+function systemUpdate(){var e=$("systemgrid");if(!e)return;var h=HEALTH||{},items=[["API Backend",h.ok?"Berjalan":"Tidak tersedia",h.ok],["MQTT HiveMQ",h.mqtt?"Terhubung":"Terputus",h.mqtt],["Firebase RTDB",h.firebase?"Terkonfigurasi":"Tidak tersedia",h.firebase],["SSE Real-time",h.server_stream?"Terhubung":"Menunggu koneksi",!!h.server_stream]];e.innerHTML=items.map(function(x){return '<div class="card"><div class="meta">'+x[0]+'</div><div class="big" style="font-size:20px;color:'+(x[2]?"var(--ok)":"var(--bahaya)")+'">'+x[1]+'</div></div>'}).join("");var t=$("thresholdinfo");if(t)t.textContent="Waspada mulai "+THRESHOLDS.waspada+" cm · Siaga mulai "+THRESHOLDS.siaga+" cm · Bahaya mulai "+THRESHOLDS.bahaya+" cm · Offline setelah "+OFFLINE_AFTER_MIN+" menit";var u=$("uptimeinfo");if(u)u.textContent=h.uptime_seconds?Math.floor(h.uptime_seconds/3600)+" jam "+Math.floor(h.uptime_seconds%3600/60)+" menit":"-"}
+function connect(){
+ var es=new EventSource(API+"/api/stream");es.onopen=function(){live(true)};es.onerror=function(){live(false)};
+ es.onmessage=function(e){var m=JSON.parse(e.data);
+  if(m.type==="snapshot"){RAW={};m.nodes.forEach(function(d){RAW[d.id]=d});refresh();loadSeries();return}
+  if(m.type==="reading"){RAW[m.id]=m;var l=SER[SER.length-1];if(m.id===selId&&m.status!=="OFFLINE"&&(!l||m.ts>l.ts))SER.push({ts:m.ts,tinggi:m.tinggi,status:m.status});refresh();return}
+  if(m.type==="event"){EV.unshift(m);EV=EV.slice(0,50);upd()}};
+}
+/* ---------- push ---------- */
+function b64(s){var p="=".repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+async function pushInit(){
+ var b=$("push");if(!b)return;
+ if(!("serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window)){b.hidden=true;return}
+ var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();b=$("push");if(!b)return;
+ b.hidden=false;b.disabled=Notification.permission==="denied";
+ b.textContent=b.disabled?"Notifikasi diblokir di browser":sub?"Matikan notifikasi":"Aktifkan notifikasi";
+ b.onclick=async function(){
+  b.disabled=true;
+  try{var J={method:"POST",headers:{"Content-Type":"application/json"}};
+   if(sub){await fetch(API+"/api/push/unsubscribe",Object.assign({body:JSON.stringify({endpoint:sub.endpoint})},J));await sub.unsubscribe()}
+   else{if(await Notification.requestPermission()!=="granted")throw 0;
+    var k=(await (await fetch(API+"/api/push/key")).json()).key;if(!k)throw 1;
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)});
+    var r=await fetch(API+"/api/push/subscribe",Object.assign({body:JSON.stringify(sub)},J));if(!r.ok)throw 2}
+  }catch(e){alert("Notifikasi tidak dapat diaktifkan. Pastikan izin diberikan, halaman dibuka lewat HTTPS, dan (di iPhone) aplikasi sudah ditambahkan ke Layar Utama.")}
+  pushInit()};
+}
+/* ---------- event umum ---------- */
+document.addEventListener("click",function(e){
+ if(e.target.id==="healthrefresh"){loadHealth();return}
+ var r=e.target.closest("[data-r]");if(r){range=r.dataset.r;loadSeries();upd();return}
+ if(e.target.id==="exp"){var n=cur(),k=n&&prompt("Masukkan API key admin untuk ekspor "+n.id);if(!k)return;
+  fetch(API+"/api/export/"+n.id+".csv",{headers:{"x-api-key":k}}).then(function(x){if(!x.ok)throw 0;return x.blob()}).then(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n.id+".csv";a.click();URL.revokeObjectURL(a.href)}).catch(function(){alert("Ekspor gagal. Periksa API key.")})}
+});
+document.addEventListener("change",function(e){if(e.target.id==="ns"){selId=e.target.value;loadSeries();upd()}if(e.target.id==="fs")upd()});
+window.addEventListener("hashchange",go);
+go();
+if($("today"))$("today").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+fetch(API+"/api/events?limit=50").then(function(r){return r.json()}).then(function(a){EV=a;upd()}).catch(function(){});
+fetch(API+"/api/evakuasi").then(function(r){return r.json()}).then(function(a){EVAC=Array.isArray(a)?a:[];upd()}).catch(function(){});
+fetch(API+"/api/nodes").then(function(r){return r.json()}).then(function(a){if(Object.keys(RAW).length||!Array.isArray(a))return;a.forEach(function(d){RAW[d.id]=d});refresh();loadSeries()}).catch(function(){});
+connect();
+setInterval(refresh,30e3);setInterval(loadSeries,60e3);
+loadHealth();setInterval(loadHealth,30e3);
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").then(pushInit).catch(function(){})});
+</script>
+</body>
+</html>
